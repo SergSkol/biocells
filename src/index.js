@@ -49,16 +49,22 @@ function drop(ev) {
 
   const id = ev.dataTransfer.getData('text');
   const item = dragItems.getItemById(id);
-
-  // console.log(ev.target, item); // debug
+  const target = ev.target.closest('.drop-target');
+  if (!item || !target) {
+    return;
+  }
 
   const fromX = item.x;
   const fromY = item.y;
   const { value } = item;
-  const toXY = ev.target.id.split(' '); // "cell 1 2"
+  const toXY = target.id.split(' '); // "cell 1 2"
   if (toXY[0] === 'cell') {
     const toX = parseInt(toXY[1], 10);
     const toY = parseInt(toXY[2], 10);
+
+    if (playground.arr[toY][toX] > 0) {
+      return;
+    }
 
     playground.set(fromY, fromX, 0);
     playground.set(toY, toX, value);
@@ -81,11 +87,10 @@ const run = () => {
   stepCountDOM.innerHTML = `Generation : ${stepCount}`;
 };
 
-const drags = document.querySelectorAll('.drag');
-drags.forEach((item) => {
-  item.addEventListener('dragstart', (event) => {
+document.addEventListener('dragstart', (event) => {
+  if (event.target.classList.contains('drag')) {
     drag(event);
-  });
+  }
 });
 
 const dropTargets = document.querySelectorAll('.drop-target');
