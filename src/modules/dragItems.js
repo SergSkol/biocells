@@ -1,6 +1,7 @@
 export default class DragItems {
   constructor() {
     this.items = [];
+    this.nextId = 0;
   }
 
   getItemById = (id) => {
@@ -46,23 +47,30 @@ export default class DragItems {
       } else if (item.value === 2) {
         teamContainer = '.team2';
       }
-      const dragItem = document.getElementById(item.id);
+      let dragContainer;
       if (x === -1 && y === -1) {
-        const dragContainer = document.querySelector(teamContainer);
-        dragContainer.removeChild(dragItem);
+        dragContainer = document.querySelector(teamContainer);
       } else {
-        const dragContainer = document.getElementById(`cell ${x} ${y}`);
-        dragContainer.removeChild(dragItem);
-        // dragContainer.innerHTML = "";
+        dragContainer = document.getElementById(`cell ${x} ${y}`);
       }
 
+      if (!dragContainer) {
+        throw new Error(`Could not find container for drag item "${item.id}".`);
+      }
+
+      const dragItem = Array.from(dragContainer.children).find((element) => element.id === item.id);
+      if (!dragItem) {
+        throw new Error(`Could not find drag item "${item.id}" in its container.`);
+      }
+
+      dragContainer.removeChild(dragItem);
       this.items = this.items.filter((e) => e.id !== item.id);
     }
   }
 
   add = (y, x, value) => {
-    const currDate = new Date();
-    const id = `drag ${`${currDate.getTime()}/${this.items.length}`}`;
+    const id = `drag-${this.nextId}`;
+    this.nextId += 1;
 
     const item = {
       id,
