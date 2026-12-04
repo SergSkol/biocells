@@ -10,7 +10,9 @@
   --accent: #4f46e5;
   --team-one: #059669;
   --team-two: #2563eb;
-  --cell-size: clamp(30px, calc((100vw - 80px) / 8), 42px);
+  --playground-size: 8;
+  --size-with-trays: 12;
+  --cell-size: clamp(16px, calc((100vw - 280px) / var(--size-with-trays)), 42px);
 }
 
 * {
@@ -104,6 +106,8 @@ body > .main {
   display: inline-grid;
   width: 38px;
   height: 38px;
+  min-height: 38px;
+  padding: 0;
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -121,6 +125,14 @@ body > .main {
 .popup-settings-save {
   color: #fff;
   background: var(--accent);
+  cursor: pointer;
+}
+
+.popup-settings-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .popup-settings [header-settings-inputs] {
@@ -136,6 +148,22 @@ body > .main {
   font-weight: 650;
 }
 
+.settings-note,
+.settings-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.settings-note {
+  color: var(--text-muted);
+}
+
+.settings-error {
+  color: #b91c1c;
+}
+
 #playgroundSize {
   width: 100%;
   min-height: 42px;
@@ -145,6 +173,11 @@ body > .main {
   color: var(--text);
   background: var(--surface-muted);
   font: inherit;
+}
+
+#playgroundSize:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 #playgroundSize:focus-visible {
@@ -319,8 +352,8 @@ button:active {
 
 .drag {
   display: block;
-  width: calc(var(--cell-size) - 10px);
-  height: calc(var(--cell-size) - 10px);
+  width: 74%;
+  height: 74%;
   padding: 0;
   border: 0;
   border-radius: 7px;
@@ -391,6 +424,10 @@ button:active {
 }
 
 @media (max-width: 680px) {
+  :root {
+    --cell-size: min(42px, calc((100vw - 72px) / var(--playground-size)));
+  }
+
   body {
     padding: 12px;
   }

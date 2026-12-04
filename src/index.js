@@ -5,14 +5,24 @@ import Storage from './modules/storage.js';
 import populate from './modules/populate.js';
 import calcPlayground from './modules/logic.js';
 
-let playgroundColumns = 8;
-let playgroundRows = 8;
-let dragItemsNumber = 8;
+const storage = new Storage();
+const DEFAULT_PLAYGROUND_SIZE = 8;
+let playgroundSize = storage.loadSize();
+if (playgroundSize === null) {
+  playgroundSize = DEFAULT_PLAYGROUND_SIZE;
+}
 let refreshIntervalId;
 let stepCount = 0;
+let gameStarted = storage.isGameStarted();
 
-const storage = new Storage();
-const playground = new Playground(playgroundColumns, playgroundRows);
+const syncBoardSizing = () => {
+  document.documentElement.style.setProperty('--playground-size', String(playgroundSize));
+  document.documentElement.style.setProperty('--size-with-trays', String(playgroundSize + 4));
+};
+
+syncBoardSizing();
+
+const playground = new Playground(playgroundSize, playgroundSize);
 
 const stepCountDOM = document.querySelector('#step-count');
 
@@ -24,17 +34,52 @@ const dragItems = new DragItems();
 
 populate(playground, dragItems);
 
-const count1 = playground.getCount(1);
-for (let i = 0; i < dragItemsNumber - count1; i += 1) {
-  const id = dragItems.add(-1, -1, 1);
-  dragItems.show(id, -1, -1);
-}
+const syncTeamCells = () => {
+  [1, 2].forEach((value) => {
+    let trayCount = dragItems.items.filter((item) => item.x === -1
+      && item.y === -1 && item.value === value).length;
+    const requiredTrayCount = Math.max(0, playgroundSize - playground.getCount(value));
 
-const count2 = playground.getCount(2);
-for (let i = 0; i < dragItemsNumber - count2; i += 1) {
-  const id = dragItems.add(-1, -1, 2);
-  dragItems.show(id, -1, -1);
-}
+    while (trayCount > requiredTrayCount) {
+      dragItems.hide(value, -1, -1);
+      trayCount -= 1;
+    }
+
+    while (trayCount < requiredTrayCount) {
+      const id = dragItems.add(-1, -1, value);
+      dragItems.show(id, -1, -1);
+      trayCount += 1;
+    }
+  });
+};
+
+syncTeamCells();
+
+const playgroundSizeInput = document.querySelector('#playgroundSize');
+const playgroundSizeNote = document.querySelector('#playground-size-note');
+const playgroundSizeError = document.querySelector('#playground-size-error');
+const settingsSaveBtn = document.querySelector('.popup-settings-save');
+const popupSettings = document.querySelector('.popup-settings');
+
+const updateSettingsForm = () => {
+  playgroundSizeInput.value = String(playgroundSize);
+  playgroundSizeInput.disabled = gameStarted;
+  settingsSaveBtn.disabled = gameStarted;
+  playgroundSizeNote.textContent = gameStarted
+    ? 'The game has started. Reset to choose a new board size.'
+    : 'Choose a square board from 8 to 16 before starting the game.';
+  playgroundSizeError.textContent = '';
+};
+
+const markGameStarted = () => {
+  if (!gameStarted) {
+    gameStarted = true;
+    storage.markGameStarted();
+    updateSettingsForm();
+  }
+};
+
+updateSettingsForm();
 
 function allowDrop(ev) {
   ev.preventDefault();
@@ -93,25 +138,20 @@ document.addEventListener('dragstart', (event) => {
   }
 });
 
-const dropTargets = document.querySelectorAll('.drop-target');
-dropTargets.forEach((item) => {
-  item.addEventListener('drop', (event) => {
-    drop(event);
-  });
-
-  item.addEventListener('dragover', (event) => {
-    allowDrop(event);
-  });
-});
+const dropContainer = document.querySelector('.container-grid');
+dropContainer.addEventListener('drop', drop);
+dropContainer.addEventListener('dragover', allowDrop);
 
 const stepBtn = document.querySelector('.step-btn');
 stepBtn.addEventListener('click', () => {
+  markGameStarted();
   run();
   window.location.reload();
 });
 
 const startBtn = document.querySelector('.start-btn');
 startBtn.addEventListener('click', () => {
+  markGameStarted();
   refreshIntervalId = setInterval(run, 500);
   startBtn.classList.add('activated');
 });
@@ -129,25 +169,55 @@ resetBtn.addEventListener('click', () => {
 });
 
 const settingsOpenBtn = document.querySelector('.header-settings-open');
-settingsOpenBtn.addEventListener('click', () => {
-  const popupSettings = document.querySelector('.popup-settings');
+settingsOpenBtn.addEventListener('click', (event) => {
+  event.preventDefault();
+  updateSettingsForm();
   popupSettings.classList.toggle('hide');
 });
 
 const settingsCloseBtn = document.querySelector('.popup-settings-close');
-settingsCloseBtn.addEventListener('click', () => {
-  const popupSettings = document.querySelector('.popup-settings');
+settingsCloseBtn.addEventListener('click', (event) => {
+  event.preventDefault();
   popupSettings.classList.toggle('hide');
 });
 
-const settingsSaveBtn = document.querySelector('.popup-settings-save');
+playgroundSizeInput.addEventListener('input', () => {
+  playgroundSizeError.textContent = '';
+});
+
 settingsSaveBtn.addEventListener('click', () => {
-  const popupSettings = document.querySelector('.popup-settings');
-  popupSettings.classList.toggle('hide');
+  if (gameStarted) {
+    return;
+  }
 
-  const playgroundSize = document.querySelector('#playgroundSize');
+  playgroundSizeInput.setCustomValidity('');
+  if (!playgroundSizeInput.reportValidity()) {
+    return;
+  }
 
-  playgroundColumns = playgroundSize.value;
-  playgroundRows = playgroundSize.value;
-  dragItemsNumber = playgroundSize.value;
+  const newSize = playgroundSizeInput.valueAsNumber;
+  const teamCounts = [playground.getCount(1), playground.getCount(2)];
+  const hasCellsOutsideNewSize = dragItems.items.some((item) => (
+    item.x >= newSize || item.y >= newSize
+  ));
+  if (hasCellsOutsideNewSize || teamCounts.some((count) => count > newSize)) {
+    playgroundSizeError.textContent = 'Reset the board before reducing it below the current cell positions.';
+    return;
+  }
+
+  if (newSize !== playgroundSize) {
+    playgroundSize = newSize;
+    syncBoardSizing();
+    playground.resize(playgroundSize);
+    playground.showGrid();
+    dragItems.items
+      .filter((item) => item.x >= 0 && item.y >= 0)
+      .forEach((item) => dragItems.show(item.id, item.y, item.x));
+    syncTeamCells();
+    storage.saveSize(playgroundSize);
+    storage.save(playground.arr);
+  }
+
+  playgroundSizeError.textContent = '';
+  popupSettings.classList.add('hide');
 });
