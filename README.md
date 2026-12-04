@@ -66,6 +66,7 @@
 - **Drag and drop**
 - **Refresh playground**
 - **Two colonies**
+- **Square board size configurable from 8 to 16 before starting a game**
 
 <!-- LIVE DEMO -->
 
@@ -78,10 +79,8 @@
 ## 💻 Getting Started <a name="getting-started"></a>
 
 To get a local copy up and running, follow these steps:
-- Get a copy of the project
-- Come into the project directory
-- Open the project using code editor of your choice
-- Open your prefered browser
+- Clone the repository and install dependencies.
+- Run `npm start` to launch the app in your browser.
 
 ### Prerequisites
 
@@ -111,11 +110,12 @@ Install all the dependencys required for the website, by using the command below
 
 ### Usage
 
-For making changes to the project you should clone the project.
+Use `npm start` while developing. Webpack serves the app and injects its compiled JavaScript and styles.
+Run `npm run build` to generate the deployable files in `dist/`. Do not open `src/index.html` directly.
 
 ### Run tests
 
-If you want to work with Chrome Developer Tools, simply run the HTML document in Google Chrome and right-click the HTML element you want to inspect. Click on "Inspect" and you will have the tools to run, analyze, and even debug the code.
+No automated test suite is configured yet. Use `npm run build` to verify the app compiles, or inspect it with browser developer tools after running `npm start`.
 
 ### Deployment
 
