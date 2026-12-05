@@ -34,6 +34,8 @@
 
 ![Biocells interface preview](./assets/biocells-preview.png)
 
+![Animated Biocells gameplay](./assets/biocells-game.gif)
+
 ## 🛠 Built With <a name="built-with"></a>
 
 ### Tech Stack <a name="tech-stack"></a>
