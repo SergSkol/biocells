@@ -122,7 +122,16 @@ function drop(ev) {
   }
 }
 
+const startBtn = document.querySelector('.start-btn');
+const stopBtn = document.querySelector('.stop-btn');
+const stopGame = () => {
+  clearInterval(refreshIntervalId);
+  refreshIntervalId = undefined;
+  startBtn.classList.remove('activated');
+};
+
 const run = () => {
+  const previousBoard = playground.arr.map((row) => row.slice());
   playground.arr = calcPlayground(playground).slice();
   storage.save(playground.arr);
 
@@ -130,6 +139,13 @@ const run = () => {
 
   stepCount += 1;
   stepCountDOM.innerHTML = `Generation : ${stepCount}`;
+
+  const isStable = previousBoard.every((row, rowIndex) => row.every((cell, cellIndex) => (
+    cell === playground.arr[rowIndex][cellIndex]
+  )));
+  if (isStable && refreshIntervalId !== undefined) {
+    stopGame();
+  }
 };
 
 document.addEventListener('dragstart', (event) => {
@@ -149,18 +165,17 @@ stepBtn.addEventListener('click', () => {
   window.location.reload();
 });
 
-const startBtn = document.querySelector('.start-btn');
 startBtn.addEventListener('click', () => {
+  if (refreshIntervalId !== undefined) {
+    return;
+  }
+
   markGameStarted();
   refreshIntervalId = setInterval(run, 500);
   startBtn.classList.add('activated');
 });
 
-const stopBtn = document.querySelector('.stop-btn');
-stopBtn.addEventListener('click', () => {
-  clearInterval(refreshIntervalId);
-  startBtn.classList.remove('activated');
-});
+stopBtn.addEventListener('click', stopGame);
 
 const resetBtn = document.querySelector('.reset-btn');
 resetBtn.addEventListener('click', () => {
