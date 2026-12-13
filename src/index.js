@@ -60,6 +60,35 @@ const playgroundSizeNote = document.querySelector('#playground-size-note');
 const playgroundSizeError = document.querySelector('#playground-size-error');
 const settingsSaveBtn = document.querySelector('.popup-settings-save');
 const popupSettings = document.querySelector('.popup-settings');
+const contactOpenBtn = document.querySelector('.header-contact-open');
+const contactBackdrop = document.querySelector('.popup-contact-backdrop');
+const contactCloseBtn = document.querySelector('.popup-contact-close');
+
+const closeContactPopup = () => {
+  contactBackdrop.classList.add('hide');
+  contactBackdrop.setAttribute('aria-hidden', 'true');
+  contactOpenBtn.focus();
+};
+
+contactOpenBtn.addEventListener('click', () => {
+  contactBackdrop.classList.remove('hide');
+  contactBackdrop.setAttribute('aria-hidden', 'false');
+  contactCloseBtn.focus();
+});
+
+contactCloseBtn.addEventListener('click', closeContactPopup);
+
+contactBackdrop.addEventListener('click', (event) => {
+  if (event.target === contactBackdrop) {
+    closeContactPopup();
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !contactBackdrop.classList.contains('hide')) {
+    closeContactPopup();
+  }
+});
 
 const updateSettingsForm = () => {
   playgroundSizeInput.value = String(playgroundSize);

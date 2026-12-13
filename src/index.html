@@ -11,10 +11,16 @@
     <section class="main">
         <header class="header">
             <h1 class="header-descr">Biocells</h1>
-            <a href="#" class="header-settings-open fa-solid fa-gear"></a>
+            <div class="header-actions">
+              <button type="button" class="header-contact-open" aria-haspopup="dialog" aria-controls="contact-popup">
+                <span>Contact</span>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="header-settings-open fa-solid fa-gear" aria-label="Open settings" aria-haspopup="dialog" aria-controls="settings-popup"></button>
+            </div>
         </header>
 
-        <div class="popup-settings hide">
+        <div class="popup-settings hide" id="settings-popup" role="dialog" aria-label="Playground settings">
           <a href="#" class="popup-settings-close fa-solid fa-xmark"></a>
           <div header-settings-inputs>
             <label class="header-settings-input-label" for="playgroundSize">Playground Size</label>
@@ -23,6 +29,31 @@
           </div>
           <p id="playground-size-note" class="settings-note"></p>
           <p id="playground-size-error" class="settings-error" aria-live="polite"></p>
+        </div>
+
+        <div class="popup-contact-backdrop hide" aria-hidden="true">
+          <section class="popup-contact" id="contact-popup" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+            <button type="button" class="popup-contact-close fa-solid fa-xmark" aria-label="Close contact information"></button>
+            <p class="contact-eyebrow">About the author</p>
+            <h2 id="contact-title">Sergiy Shkolnik</h2>
+            <p class="contact-description">
+              Thanks for visiting Biocells. Questions, feedback, and project ideas are always welcome.
+            </p>
+            <nav class="contact-links" aria-label="Contact links">
+              <a href="https://github.com/SergSkol" target="_blank" rel="noopener noreferrer">
+                <span><strong>GitHub</strong><small>Projects and updates</small></span>
+                <span class="contact-link-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a href="https://www.linkedin.com/in/sergskol/" target="_blank" rel="noopener noreferrer">
+                <span><strong>LinkedIn</strong><small>Connect professionally</small></span>
+                <span class="contact-link-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a href="mailto:sps676@gmail.com">
+                <span><strong>Email</strong><small>Questions and feedback</small></span>
+                <span class="contact-link-arrow" aria-hidden="true">↗</span>
+              </a>
+            </nav>
+          </section>
         </div>
 
         <section class="main">
